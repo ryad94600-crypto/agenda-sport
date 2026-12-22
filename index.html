@@ -32,6 +32,14 @@ h1{font-size:24px}
 .cd{display:flex;gap:18px}.cd b{font-size:32px;display:block;font-variant-numeric:tabular-nums}.cd span{font-size:14px}
 header :focus-visible{outline-color:var(--on)}
 </style>
+<style>
+#inst{background:var(--on);color:#fff}#inst .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:calc(10px + env(safe-area-inset-top)) 10px;flex-wrap:wrap}
+#inst[hidden],#how[hidden]{display:none}#inst p{margin:0;flex:1 1 170px}
+#inst button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--hot);color:var(--on);font-weight:600}
+#how{flex:1 1 100%!important;padding-bottom:6px}#inst :focus-visible{outline-color:#fff}
+#inst:not([hidden])+header .w{padding-top:18px}
+</style>
+<div id="inst" hidden><div class="w"><p>Installe l'appli sur ton téléphone</p><button id="go">Installer</button><p id="how" role="status" hidden></p></div></div>
 <header>
 <svg viewBox="0 0 300 300" fill="none" stroke="#1a0d06" stroke-width="5" aria-hidden="true"><circle cx="150" cy="150" r="140"/><path d="M10 150H290M150 10V290M48 54C110 110 110 190 48 246M252 54C190 110 190 190 252 246"/></svg>
 <div class="w"><div class="top"><h1>Agenda sport</h1><button id="share">Partager</button></div><div id="next" aria-live="off"></div></div></header>
@@ -140,6 +148,14 @@ $("share").onclick=async()=>{const u=location.href.split("#")[0];
   if(navigator.share){try{await navigator.share({title:"Agenda sport",text:"Le calendrier sportif avec chaînes TV et résultats",url:u})}catch{}return}
   try{await navigator.clipboard.writeText(u);$("share").textContent="Lien copié"}catch{$("share").textContent="Copie l'adresse"}
   setTimeout(()=>$("share").textContent="Partager",2500)};
+let ask=null;const alone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua);
+if(!alone()&&(ios||/Android/.test(ua)))$("inst").hidden=false;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;if(!alone())$("inst").hidden=false});
+addEventListener("appinstalled",()=>{$("inst").hidden=true});
+$("go").onclick=async()=>{
+  if(ask){const a=ask;ask=null;a.prompt();const c=await a.userChoice;if(c.outcome=="accepted")$("inst").hidden=true;return}
+  $("how").textContent=ios?"Ouvre cette page dans Safari, touche Partager, puis « Sur l'écran d'accueil ».":"Ouvre cette page dans Chrome, touche le menu ⋮ en haut à droite, puis « Ajouter à l'écran d'accueil » et « Installer ».";
+  $("how").hidden=false};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 let last=0;const load=async()=>{try{const r=await fetch("data.json",{cache:"no-cache"});if(!r.ok)throw 0;build(await r.json());err=false;last=Date.now()}catch{err=!EV.length}draw()};
 load();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>6e5)load()});
