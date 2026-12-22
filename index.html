@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Agenda sport</title>
+<meta name="claude:search" content="Application mobile en français qui liste les prochains événements sportifs et les résultats : football, NBA, boxe, MMA, athlétisme et ultra-trail, avec la chaîne TV. On filtre par sport, on cherche une équipe, on suit ses favoris et on ajoute un match à son agenda. En-tête orange avec compte à rebours. Sports calendar, fixtures and results app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6a2b"><meta name="description" content="Les prochains événements sportifs, les chaînes TV et les résultats.">
+<meta property="og:title" content="Agenda sport"><meta property="og:description" content="Foot, NBA, boxe, MMA, athlétisme et ultra-trail : calendrier, chaînes TV et résultats.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Agenda sport"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1a1210,#f7efe9);--mute:light-dark(#685b55,#b5a69d);--line:light-dark(#e6deda,#352c27);--soft:light-dark(#f5f0ed,#231c18);--hot:#ff6a2b;--on:#1a0d06}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,.big,.cd b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--hot);color:var(--on);position:relative;overflow:hidden}
+header svg{position:absolute;right:-70px;top:-30px;height:125%;opacity:.28;pointer-events:none}
+header .w{position:relative;padding-block:calc(18px + env(safe-area-inset-top)) 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#share{min-height:44px;padding:0 16px;border:2px solid var(--on);border-radius:22px;background:none;font-weight:600}
+h1{font-size:24px}
+.lab{margin:22px 0 4px;font-weight:600}
+.big{font-size:clamp(34px,10vw,52px);overflow-wrap:break-word}
+.when{margin:8px 0 14px;font-weight:500}
+.cd{display:flex;gap:18px}.cd b{font-size:32px;display:block;font-variant-numeric:tabular-nums}.cd span{font-size:14px}
+header :focus-visible{outline-color:var(--on)}
+</style>
+<header>
+<svg viewBox="0 0 300 300" fill="none" stroke="#1a0d06" stroke-width="5" aria-hidden="true"><circle cx="150" cy="150" r="140"/><path d="M10 150H290M150 10V290M48 54C110 110 110 190 48 246M252 54C190 110 190 190 252 246"/></svg>
+<div class="w"><div class="top"><h1>Agenda sport</h1><button id="share">Partager</button></div><div id="next" aria-live="off"></div></div></header>
+<style>
+.bar{position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line);padding-block:max(10px,env(safe-area-inset-top)) 10px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 16px;margin-inline:-16px}
+.row button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);font-weight:600}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#comps button{font-weight:500;background:var(--soft);border-color:transparent}#comps button[aria-pressed=true]{background:var(--hot);color:var(--on)}
+#comps:empty{display:none}
+#q{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 14px;margin-top:14px;font-size:16px}
+</style>
+<div class="bar"><div class="w"><div class="row" id="sports" role="group" aria-label="Sport"></div><div class="row" id="comps" role="group" aria-label="Compétition"></div></div></div>
+<style>
+h2{font-size:24px;margin:26px 0 4px}h2::first-letter{text-transform:uppercase}
+details{border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;min-height:64px;list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+time,.t{font:700 22px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.t small,time small{display:block;font:500 13px/1.2 Barlow,sans-serif;color:var(--mute);margin-top:3px}
+.p{font-weight:600;font-size:17px;line-height:1.3}.p span{display:block}.p .f::after{content:" ★";color:light-dark(#c43c00,#ff6a2b)}
+.s{font:700 22px/22px "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;align-self:start}.s span{display:block}.l{color:var(--mute);font-weight:500}
+.sep{margin:34px 0 -10px;padding-top:18px;border-top:3px solid var(--hot);font-weight:600}
+.x{font-size:14px;color:var(--mute)}
+.c{font-size:13px;color:var(--mute);text-align:right;max-width:104px;line-height:1.25}
+.act{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 16px}
+.act button,.act a{min-height:44px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.act button[aria-pressed=true]{background:var(--hot);color:var(--on);border-color:var(--hot)}
+.no{padding:44px 0;color:var(--mute);text-align:center}
+footer{font-size:14px;color:var(--mute);padding-block:28px}footer p{margin:0 0 8px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+nav .w{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+nav button{min-height:50px;border:0;border-radius:10px;background:none;font-weight:600}
+nav button[aria-pressed=true]{background:var(--hot);color:var(--on)}
+</style>
+<main class="w"><input id="q" type="search" placeholder="Chercher une équipe, un combattant…" aria-label="Chercher une équipe ou un combattant"><div id="list"></div></main>
+<footer class="w"><p id="upd"></p><p>Heures de Paris. Calendrier et résultats actualisés chaque matin ; dates, horaires et chaînes peuvent changer.</p>
+<p>Chaînes : diffuseur français de la compétition. Tous les matchs NBA ne sont pas diffusés. Boxe : date du lieu du combat, donc parfois la nuit suivante en France.</p></footer>
+<nav aria-label="Navigation"><div class="w"><button id="vAll">À venir</button><button id="vRes">Résultats</button><button id="vFav">Mes favoris</button></div></nav>
+<script>
+{
+// Les événements sont dans data.json, mis à jour chaque matin.
+const COMP={"Ligue 1":["foot","Ligue 1+"],"Premier League":["foot","Canal+"],"Liga":["foot","DAZN et Disney+"],"Serie A":["foot","DAZN"],"Bundesliga":["foot","beIN Sports"],"Ligue des champions":["foot","Canal+"],"Ligue Europa":["foot","Canal+"],"International":["foot",""],"NBA":["basket","beIN Sports ou Prime Video, selon le match"],"Boxe":["combat",""],"MMA":["combat","RMC Sport"],"Meetings en salle":["athle",""],"Diamond League":["athle","L'Équipe"],"Championnats":["athle",""],"Ultra-trail":["ultra",""]};
+const DUR={foot:2,basket:2.5,combat:4};
+const $=i=>document.getElementById(i),TZ="Europe/Paris",H=36e5;
+const fmt=o=>{const f=new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,...o});return d=>f.format(d)};
+const day=fmt({weekday:"long",day:"numeric",month:"long"}),hm=fmt({hour:"2-digit",minute:"2-digit"}),key=d=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(d);
+const short=fmt({day:"numeric",month:"long"}),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let EV=[],upd="",err=false;
+const build=j=>{upd=j.updated;EV=j.events.filter(e=>COMP[e.c]).map(e=>{
+  const t=e.start.length>10,s=new Date(t?e.start:e.start+"T11:00:00Z"),sp=COMP[e.c][0];
+  return {...e,s,h:t,sp,b:e.b||"",x:e.x||"",tv:e.tv||COMP[e.c][1],k:key(s),end:t?+s+(DUR[sp]||3)*H:+new Date((e.to||e.start)+"T22:59:00Z"),done:!!(e.score||e.result)};
+}).sort((p,q)=>p.s-q.s)};
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let fav=[];try{fav=JSON.parse(localStorage.getItem("agenda-favoris"))||[]}catch{}
+let st={sp:"tout",c:"",q:"",v:"all"},open=new Set(),sig="";
+const live=()=>EV.filter(e=>!e.done&&e.end>Date.now()),past=()=>EV.filter(e=>e.done||e.end<=Date.now()).reverse();
+const isF=e=>fav.includes(e.a)||fav.includes(e.b);
+const pub=e=>e.b||/^(UFC|Zuffa)/.test(e.a)===false;
+const g=d=>d.toISOString().replace(/[-:]|\.\d+/g,"");
+const cal=e=>{const n=e.b?`${e.a} - ${e.b}`:e.a,d=e.k.replace(/-/g,""),nx=new Date((e.to||e.k)+"T12:00:00Z");nx.setUTCDate(nx.getUTCDate()+1);
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(n)+"&details="+encodeURIComponent(e.c+(e.x?", "+e.x:""))+"&dates="+(e.h?g(e.s)+"/"+g(new Date(e.end)):d+"/"+g(nx).slice(0,8))};
+const item=e=>{const now=Date.now(),over=e.done||e.end<=now,go=!over&&e.s<=now,n=+hm(e.s).slice(0,2)<6,sc=e.score,T=[e.a,e.b].filter(Boolean);
+  const left=sc?`<div class="s"><span class="${sc[0]<sc[1]?"l":""}">${esc(sc[0])}</span><span class="${sc[1]<sc[0]?"l":""}">${esc(sc[1])}</span></div>`
+    :e.h?`<time datetime="${e.s.toISOString()}">${hm(e.s)}${go?"<small>commencé</small>":n?"<small>la nuit</small>":""}</time>`
+    :`<div class="t"><small>${e.to?(go?"en cours, ":"")+"jusqu'au "+short(new Date(e.to+"T11:00:00Z")):over?"terminé":"heure à confirmer"}</small></div>`;
+  const info=[e.x,over?(e.result||(sc?"":"Résultat pas encore disponible")):(/^Suivi/.test(e.tv)?e.tv:e.tv?"TV : "+e.tv:"Chaîne à confirmer")].filter(Boolean);
+  return `<details data-id="${esc(e.id)}"${open.has(e.id)?" open":""}><summary>${left}<div><div class="p">${T.map((t,i)=>`<span class="${fav.includes(t)?"f":""}${sc&&sc[i]<sc[1-i]?" l":""}">${esc(t)}</span>`).join("")}</div>${info.map(t=>`<div class="x">${esc(t)}</div>`).join("")}</div><div class="c">${esc(e.c)}</div></summary><div class="act">${pub(e)?T.map(t=>`<button data-f="${esc(t)}" aria-pressed="${fav.includes(t)}">${fav.includes(t)?"★ Suivi : ":"☆ Suivre "}${esc(t)}</button>`).join(""):""}${over?"":`<a href="${esc(cal(e))}" target="_blank" rel="noopener">Ajouter à Google Agenda</a>`}</div></details>`};
+function draw(){
+  const L=live();sig=L.length+"/"+L.filter(e=>e.s<=Date.now()).length;
+  $("sports").innerHTML=[["tout","Tout"],["foot","Foot"],["basket","Basket"],["combat","Combat"],["athle","Athlétisme"],["ultra","Ultra-trail"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${st.sp==k}">${n}</button>`).join("");
+  const cs=Object.keys(COMP).filter(c=>COMP[c][0]==st.sp);
+  $("comps").innerHTML=cs.length>1?cs.map(c=>`<button data-c="${c}" aria-pressed="${st.c==c}">${c}</button>`).join(""):"";
+  $("vAll").setAttribute("aria-pressed",st.v=="all");$("vRes").setAttribute("aria-pressed",st.v=="res");$("vFav").setAttribute("aria-pressed",st.v=="fav");
+  const q=norm(st.q.trim()),R=(st.v=="res"?past():st.v=="fav"?[...L,...past()].filter(isF):L).filter(e=>true&&(st.sp=="tout"||e.sp==st.sp)&&(!st.c||e.c==st.c)&&(!q||norm([e.a,e.b,e.c,e.x].join(" ")).includes(q)));
+  const today=key(new Date()),tom=key(new Date(Date.now()+24*H));let k="",o="",res=0;
+  for(const e of R){if(st.v=="fav"&&!res&&(e.done||e.end<=Date.now())){res=1;k="";o+=`<p class="sep">Résultats de tes favoris</p>`}if(e.k!=k){k=e.k;o+=`<h2>${k==today?"Aujourd'hui, ":k==tom?"Demain, ":""}${day(e.s)}</h2>`}o+=item(e)}
+  $("upd").textContent=upd?"Dernière mise à jour : "+day(new Date(upd))+" à "+hm(new Date(upd))+".":"";
+  $("list").innerHTML=o||`<p class="no">${err?"Le calendrier n'a pas pu être chargé. Vérifie ta connexion, puis rouvre l'application.":!upd?"Chargement du calendrier…":st.v=="fav"&&!fav.length?"Aucun favori pour l'instant.<br>Touche un match dans « À venir », puis « Suivre » une équipe ou un combattant.":"Aucun événement ne correspond."}</p>`;
+  hero();
+}
+function hero(){
+  const up=live().filter(e=>e.s>Date.now()),e=up.find(isF)||up.find(e=>e.h)||up[0];
+  if(!e){$("next").innerHTML=upd?'<p class="lab">Plus d\'événement programmé</p>':"";return}
+  let m=Math.ceil((e.s-Date.now())/6e4);const dd=e.h?Math.floor(m/1440):Math.round((Date.parse(e.k)-Date.parse(key(new Date())))/864e5),h=Math.floor(m%1440/60);m%=60;
+  const U=[[dd,dd>1?"jours":"jour"],...(e.h?[[h,"h"],[m,"min"]]:[])].filter((x,i)=>i||x[0]);
+  $("next").innerHTML=`<p class="lab">${isF(e)?"Prochain rendez-vous de tes favoris":"Prochain événement"} · ${esc(e.c)}</p><div class="big">${esc(e.a)}${e.b?" –<br>"+esc(e.b):""}</div><p class="when">${day(e.s)}${e.h?" à "+hm(e.s):""}${e.tv?" · "+esc(e.tv):""}</p><div class="cd">${U.map(([v,u])=>`<div><b>${v}</b><span>${u}</span></div>`).join("")||"<b>Aujourd'hui</b>"}</div>`;
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;const D=b.dataset;
+  if(D.s){st.sp=D.s;st.c=""}
+  else if(D.c)st.c=st.c==D.c?"":D.c;
+  else if(D.f){fav=fav.includes(D.f)?fav.filter(x=>x!=D.f):[...fav,D.f];try{localStorage.setItem("agenda-favoris",JSON.stringify(fav))}catch{}}
+  else if(/^v(All|Res|Fav)$/.test(b.id)){st.v=b.id.slice(1).toLowerCase();scrollTo(0,0)}
+  else return;
+  const sx=$("comps").scrollLeft;draw();$("comps").scrollLeft=sx;
+  const s=D.s?`[data-s="${D.s}"]`:D.c?`[data-c="${D.c}"]`:D.f?`details[open] [data-f="${D.f}"]`:"";if(s)document.querySelector(s)?.focus({preventScroll:true});
+});
+$("list").addEventListener("toggle",e=>{const i=e.target.dataset.id;e.target.open?open.add(i):open.delete(i)},true);
+$("q").addEventListener("input",e=>{st.q=e.target.value;draw()});
+setInterval(()=>{const L=live(),n=L.length+"/"+L.filter(e=>e.s<=Date.now()).length;n!=sig?draw():hero()},15e3);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);
+const start=d=>{if(d?.sp)st={...st,...d};$("q").value=st.q;draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+$("share").onclick=async()=>{const u=location.href.split("#")[0];
+  if(navigator.share){try{await navigator.share({title:"Agenda sport",text:"Le calendrier sportif avec chaînes TV et résultats",url:u})}catch{}return}
+  try{await navigator.clipboard.writeText(u);$("share").textContent="Lien copié"}catch{$("share").textContent="Copie l'adresse"}
+  setTimeout(()=>$("share").textContent="Partager",2500)};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let last=0;const load=async()=>{try{const r=await fetch("data.json",{cache:"no-cache"});if(!r.ok)throw 0;build(await r.json());err=false;last=Date.now()}catch{err=!EV.length}draw()};
+load();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>6e5)load()});
+}
+</script></body></html>
